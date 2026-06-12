@@ -1,0 +1,9 @@
+# Déposer ici les binaires FFmpeg (voir README §2) :
+#
+#   ffmpeg-aarch64-apple-darwin       (macOS Apple Silicon)
+#   ffmpeg-x86_64-apple-darwin        (macOS Intel)
+#   ffmpeg-x86_64-pc-windows-msvc.exe (Windows 64-bit)
+#
+# Sources recommandées :
+#   macOS   → https://evermeet.cx/ffmpeg/   ou   https://www.osxexperts.net/
+#   Windows → https://www.gyan.dev/ffmpeg/builds/  (build "essentials")

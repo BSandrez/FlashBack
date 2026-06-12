@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashBack</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="logo-dot"></span>
+        FlashBack
+      </div>
+      <div class="topbar-sub">Conversion FLV · <button class="info-link" id="sparkInfo" type="button">Sorenson Spark</button></div>
+    </header>
+
+    <main class="body">
+      <div class="scroll-area">
+      <section>
+        <p class="sec-label">Fichiers source</p>
+        <div class="dropzone" id="dropzone">
+          <svg class="dz-icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7a2 2 0 0 1 2-2h3.2l2 2H18a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/>
+            <path d="M12 11.5v4M10 13.5h4"/>
+          </svg>
+          <p class="dz-label">Glisser-déposer vos vidéos ici<br><span class="dz-hint">MP4, MOV, AVI, MKV, WebM… · ou cliquer pour parcourir</span></p>
+        </div>
+      </section>
+
+      <section id="queueSection" style="display:none">
+        <p class="sec-label">File d'attente <span id="queueCount" class="count-badge">0</span></p>
+        <div class="queue" id="queue"></div>
+      </section>
+
+      <section>
+        <p class="sec-label">Codec vidéo</p>
+        <div class="codec-toggle">
+          <button class="codec-btn selected" data-codec="flv1">
+            <span class="cname">Sorenson Spark</span>
+            <span class="cdesc">Compatible Flash Player 6+</span>
+          </button>
+          <button class="codec-btn" data-codec="h264">
+            <span class="cname">H.264</span>
+            <span class="cdesc">Meilleure qualité · Flash 9.0.115+</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <p class="sec-label">Qualité</p>
+        <div class="preset-grid">
+          <button class="preset-card" data-preset="web"
+            data-bitrate="800"   data-desc-flv1="800 kbps · léger"
+            data-crf="28"        data-desc-h264="CRF 28 · léger">
+            <span class="pname">Web / streaming</span>
+            <span class="pdesc">800 kbps · léger</span>
+          </button>
+          <button class="preset-card selected" data-preset="bon"
+            data-bitrate="4000"  data-desc-flv1="4 000 kbps · équilibré"
+            data-crf="23"        data-desc-h264="CRF 23 · équilibré">
+            <span class="pname">Bonne qualité</span>
+            <span class="pdesc">4 000 kbps · équilibré</span>
+          </button>
+          <button class="preset-card" data-preset="hd"
+            data-bitrate="8000"  data-desc-flv1="8 000 kbps · haute qualité"
+            data-crf="18"        data-desc-h264="CRF 18 · haute qualité">
+            <span class="pname">Haute qualité</span>
+            <span class="pdesc">8 000 kbps · HD</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="adv">
+        <div class="brow" id="bitrateRow">
+          <label>Bitrate vidéo</label>
+          <input type="range" id="vbr" min="200" max="12000" step="100" value="4000">
+          <span class="bval" id="vbrval">4 000 kbps</span>
+        </div>
+        <div class="brow" id="crfRow" style="display:none">
+          <label>Qualité (CRF)</label>
+          <input type="range" id="crfSlider" min="15" max="35" step="1" value="27">
+          <span class="bval" id="crfval">CRF 23</span>
+        </div>
+        <div class="frow">
+          <label>Résolution</label>
+          <select id="scale">
+            <option value="">Originale (recommandé)</option>
+            <option value="1920:1080">1080p — 1920×1080</option>
+            <option value="1280:720">720p — 1280×720</option>
+            <option value="854:480">480p — 854×480</option>
+            <option value="640:360">360p — 640×360</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label>Audio</label>
+          <select id="abr">
+            <option value="128k">128 kbps (standard)</option>
+            <option value="192k">192 kbps (haute qualité)</option>
+            <option value="96k">96 kbps (léger)</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label>Dossier de sortie</label>
+          <div class="outdir-row">
+            <input type="text" id="outdir" placeholder="même dossier que la source" readonly>
+            <button class="btn-sm" id="pickDir">Choisir…</button>
+          </div>
+        </div>
+        <div class="frow preset-save-row">
+          <label>Préréglage</label>
+          <select id="savedPresets">
+            <option value="">— Sélectionner —</option>
+          </select>
+          <button class="btn-sm" id="savePreset" title="Sauvegarder les réglages actuels">Sauvegarder</button>
+          <button class="btn-sm btn-danger" id="deletePreset" title="Supprimer le préréglage sélectionné">×</button>
+        </div>
+      </section>
+
+      </div><!-- /.scroll-area -->
+
+      <div class="convert-bar">
+        <button class="convert-btn" id="convertBtn" disabled>
+          Convertir <span id="btnCount"></span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="savePresetModal" style="display:none">
+    <div class="modal">
+      <p class="modal-title">Sauvegarder le préréglage</p>
+      <input class="preset-name-input" id="presetNameInput" type="text" placeholder="Nom du préréglage…" maxlength="40">
+      <div class="modal-actions" style="margin-top:12px">
+        <button class="modal-btn primary" id="savePresetConfirm">Sauvegarder</button>
+        <button class="modal-btn ghost" data-close-preset>Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="infoModal" style="display:none">
+    <div class="modal">
+      <p class="modal-title" id="infoModalTitle">C'est quoi « Sorenson Spark » ?</p>
+      <p class="modal-text" id="infoModalText">
+        Sorenson Spark est le format de compression vidéo utilisé à l'intérieur
+        des fichiers FLV. C'est lui qui rend tes vidéos lisibles par les anciens
+        lecteurs Flash.<br><br>
+        En clair : FlashBack ré-encode tes vidéos dans ce format historique pour
+        qu'un vieux Flash Player puisse les ouvrir sans souci.
+      </p>
+      <div class="modal-actions">
+        <button class="modal-btn primary" data-close type="button">J'ai compris</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="conflictModal" style="display:none">
+    <div class="modal">
+      <p class="modal-title">Des fichiers existent déjà</p>
+      <p class="modal-text" id="conflictText"></p>
+      <div class="modal-actions">
+        <button class="modal-btn primary" data-choice="overwrite">Écraser tout</button>
+        <button class="modal-btn" data-choice="keep">Garder les deux</button>
+        <button class="modal-btn ghost" data-choice="cancel">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

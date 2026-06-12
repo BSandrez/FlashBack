@@ -1,0 +1,11 @@
+# Dépendances Node
+node_modules/
+
+# Artefacts de build Rust/Tauri (très volumineux)
+src-tauri/target/
+
+# Binaires FFmpeg (trop lourds pour git, téléchargés en CI)
+src-tauri/binaries/ffmpeg-*
+
+# macOS
+.DS_Store
